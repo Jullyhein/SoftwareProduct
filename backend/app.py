@@ -2,6 +2,7 @@ import os
 from flask import Flask
 from dotenv import load_dotenv
 from models import db
+from flask_cors import CORS
 from routes import bp as auth_bp
 
 load_dotenv()
@@ -9,6 +10,7 @@ load_dotenv()
 
 def create_app():
     app = Flask(__name__)
+    CORS(app)
 
 
     # Config
