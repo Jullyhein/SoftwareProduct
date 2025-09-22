@@ -1,6 +1,5 @@
 from datetime import datetime
 from flask_sqlalchemy import SQLAlchemy
-from werkzeug.security import generate_password_hash, check_password_hash
 
 #Agora db pode ser inicializado em qualquer parte do código sem precisar recriar o app.
 db = SQLAlchemy()
@@ -26,8 +25,8 @@ class Seller(db.Model):
 
 
     def set_password(self, raw_password: str):
-        self.password_hash = generate_password_hash(raw_password)
+        self.password_hash = raw_password 
 
 
     def check_password(self, raw_password: str) -> bool:
-        return check_password_hash(self.password_hash, raw_password)
+        return self.password_hash == raw_password

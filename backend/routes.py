@@ -178,26 +178,14 @@ def resend_activation():
 @bp.route('/login', methods=['POST'])
 def login():
     data = request.get_json(force=True)
-    email = (data.get('email') or '').strip().lower()
-    password = (data.get('password') or '').strip()
-
+    email = (data.get("email") or "").strip().lower()
+    password = (data.get("password") or "").strip()
 
     seller = Seller.query.filter_by(email=email).first()
     if not seller or not seller.check_password(password):
-        return jsonify({'error': 'Credenciais inválidas.'}), 401
+        return jsonify({"error": "Credenciais inválidas."}), 401
 
-
-    # gera OTP de login (2º fator)
-    otp = _rand_code(6)
-    seller.login_otp = otp
-    seller.login_otp_expires_at = datetime.utcnow() + timedelta(minutes=10)
-    db.session.commit()
-
-
-    _send_whatsapp(f'Seu código de login: {otp}', seller.phone)
-
-
-    return jsonify({'message': 'OTP enviado por WhatsApp. Use /auth/login/verify.'}), 200
+    return jsonify({"message": "Login realizado com sucesso!"}), 200
 
 
 @bp.route('/login/verify', methods=['POST'])
