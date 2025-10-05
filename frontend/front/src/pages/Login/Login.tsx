@@ -25,7 +25,7 @@ export default function Login() {
       const data = await response.json();
       console.log(data);
       alert("Login realizado com sucesso!");
-      navigate("/painel");
+      navigate("/product/new");
   } else {
       const errorData = await response.json();
       alert(errorData.error || "Erro no login");

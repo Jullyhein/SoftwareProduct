@@ -1,41 +1,92 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import "../../App.css";
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export default function Register() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
   const navigate = useNavigate();
+  const [formData, setFormData] = useState({ name: '', email: '', password: '' });
+  const [error, setError] = useState('');
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
 
-    const response = await fetch("http://localhost:5000/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, phone, password }),
-    });
+    try {
+      const response = await fetch('http://localhost:5000/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
 
-    const data = await response.json();
-    console.log(data);
-    alert("Cadastro realizado com sucesso!");
+      const data = await response.json();
+      if (!response.ok) {
+        if (response.status === 409) {
+        navigate('/login'); // redireciona direto para login
+        return;
+      }
+        throw new Error(data.error || 'Erro ao registrar');
+      }
+
+      // ✅ Registro bem-sucedido → redireciona para o formulário de produto
+      navigate('/product/new');
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (
-    <>
-      <h1>Bem-vindos</h1>
-      Em breve a nossa IA
-      <form className="card" onSubmit={handleSubmit}>
-        <input placeholder="Nome" value={name} onChange={(e) => setName(e.target.value)} />
-        <input placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input placeholder="Telefone" value={phone} onChange={(e) => setPhone(e.target.value)} />
-        <input type="password" placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button type="submit">Cadastrar</button>
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50">
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white shadow-md rounded-lg p-8 max-w-md w-full"
+      >
+        <h1 className="text-2xl font-bold mb-6 text-center text-gray-800">
+          Cadastro de Vendedor
+        </h1>
+
+        {error && (
+          <p className="text-red-600 text-center mb-4">{error}</p>
+        )}
+
+        <input
+          type="text"
+          name="name"
+          placeholder="Nome"
+          value={formData.name}
+          onChange={handleInputChange}
+          className="w-full border p-2 mb-4 rounded-lg"
+          required
+        />
+        <input
+          type="email"
+          name="email"
+          placeholder="E-mail"
+          value={formData.email}
+          onChange={handleInputChange}
+          className="w-full border p-2 mb-4 rounded-lg"
+          required
+        />
+        <input
+          type="password"
+          name="password"
+          placeholder="Senha"
+          value={formData.password}
+          onChange={handleInputChange}
+          className="w-full border p-2 mb-6 rounded-lg"
+          required
+        />
+
+        <button
+          type="submit"
+          className="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition"
+        >
+          Registrar
+        </button>
       </form>
-      Caso já tenha cadastro
-      <button onClick={() => navigate("/login")}>faça seu login</button>
-    </>
+    </div>
   );
 }

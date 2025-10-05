@@ -1,32 +1,45 @@
-from datetime import datetime
 from flask_sqlalchemy import SQLAlchemy
+from werkzeug.security import generate_password_hash, check_password_hash
+from sqlalchemy import Column, Integer, ForeignKey, DateTime
+from sqlalchemy.sql import func
 
-#Agora db pode ser inicializado em qualquer parte do código sem precisar recriar o app.
 db = SQLAlchemy()
 
 class Seller(db.Model):
-    __tablename__ = 'sellers'
-
+    __tablename__ = "seller"
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(255), nullable=False)
-    email = db.Column(db.String(255), unique=True, nullable=False)
-    phone = db.Column(db.String(15), unique=True, nullable=False)
-    password_hash = db.Column(db.String(255), nullable=False)
-    activation_code = db.Column(db.String(6), nullable=True)
-    activation_expires_at = db.Column(db.DateTime, nullable=True)
+    name = db.Column(db.String(100), nullable=False)
+    email = db.Column(db.String(100), unique=True, nullable=False)
+    password_hash = db.Column(db.Text, nullable=False)
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
 
 
-    login_otp = db.Column(db.String(6), nullable=True)
-    login_otp_expires_at = db.Column(db.DateTime, nullable=True)
+class Product(db.Model):
+    __tablename__ = 'products'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.String(255))
+    price = db.Column(db.Float, nullable=False)
+    quantity = db.Column(db.Integer, nullable=False, default=0)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "description": self.description,
+            "price": self.price,
+            "quantity": self.quantity
+        }
 
 
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-
-
-    def set_password(self, raw_password: str):
-        self.password_hash = raw_password 
-
-
-    def check_password(self, raw_password: str) -> bool:
-        return self.password_hash == raw_password
+class Order(db.Model):
+    __tablename__ = "orders"
+    id = db.Column(db.Integer, primary_key=True)
+    product_id = db.Column(db.Integer, db.ForeignKey("products.id"))
+    qtd = db.Column(db.Integer)
+    data = db.Column(DateTime(timezone=True), server_default=func.now())
