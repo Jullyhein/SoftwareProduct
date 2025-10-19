@@ -99,3 +99,13 @@ def delete_product(id):
     db.session.delete(product)
     db.session.commit()
     return jsonify({"message": "Produto deletado"})
+
+
+@bp_stock.route("/sellers", methods=["GET"])
+def listar_colaboradores():
+    sellers = Seller.query.all()
+    result = [
+        {"id": s.id, "name": s.name, "email": s.email}
+        for s in sellers
+    ]
+    return jsonify(result), 200
