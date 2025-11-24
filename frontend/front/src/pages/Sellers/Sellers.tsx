@@ -2,19 +2,19 @@ import { useEffect, useState } from "react";
 
 export default function Sellers() {
   type Seller = {
-  id: number;
-  name: string;
-  email: string;
+    id: number;
+    name: string;
+    email: string;
   };
 
-  const [sellers, setSellers] =useState<Seller[]>([]);
+  const [sellers, setSellers] = useState<Seller[]>([]);
   const [loading, setLoading] = useState(true);
-  
+
   useEffect(() => {
     const fetchSellers = async () => {
       try {
         const response = await fetch("http://localhost:5000/stock/sellers", {
-          method: "GET", 
+          method: "GET",
           headers: { "Content-Type": "application/json" },
         });
 
@@ -36,6 +36,31 @@ export default function Sellers() {
   }, []);
 
   if (loading) return <p className="text-center mt-10">Carregando...</p>;
+
+  async function handleDelete(id: number) {
+    if (!window.confirm("Tem certeza que deseja excluir este colaborador?")) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`http://localhost:5000/stock/sellers/${id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Erro ao deletar colaborador");
+      }
+
+      // Atualiza lista local removendo o excluído
+      setSellers((prev) => prev.filter((seller) => seller.id !== id));
+
+    } catch (error) {
+      console.error("Erro ao deletar colaborador:", error);
+      alert("Erro ao deletar colaborador");
+    }
+  }
+
 
   return (
     <div className="min-h-screen bg-gray-100 p-6">
@@ -61,9 +86,19 @@ export default function Sellers() {
                   <td className="py-2 px-3">{seller.id}</td>
                   <td className="py-2 px-3">{seller.name}</td>
                   <td className="py-2 px-3">{seller.email}</td>
+
+                  <td className="py-2 px-3 text-center">
+                    <button
+                      onClick={() => handleDelete(seller.id)}
+                      className="bg-red-600 text-white px-3 py-1 rounded-lg text-sm hover:bg-red-700 transition"
+                    >
+                      Excluir
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
+
           </table>
         </div>
       )}
